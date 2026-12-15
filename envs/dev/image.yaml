@@ -1,0 +1,5 @@
+# Written by Jenkins build 3. Do not edit by hand.
+image:
+  repository: 226031876177.dkr.ecr.eu-west-2.amazonaws.com/lab02/app
+  tag: "ac885aa926fe"
+  digest: "sha256:7c6013411241fb9f6ac11f1ebfb77c53560ec4bf1181817fdc1230013d4b6588"
