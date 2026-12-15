@@ -17,6 +17,11 @@ ingress:
   subnets: ""        # public subnet IDs, comma-separated
   wafAclArn: ""      # optional: the Lab 01 WAF web ACL
   groupName: lab02-public
+networkPolicy:
+  # The public subnets, where the internet-facing load balancer's nodes sit
+  # (shared stack: cidrsubnet(vpc_cidr, 8, 1) and (vpc_cidr, 8, 2)). Empty = no ingress
+  # from outside the cluster.
+  loadBalancerCidrs: ["10.20.1.0/24", "10.20.2.0/24"]
 resources:
   requests: { cpu: 100m, memory: 128Mi }
   limits: { memory: 256Mi }

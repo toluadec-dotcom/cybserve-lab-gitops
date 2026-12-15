@@ -1,5 +1,7 @@
-# Default deny into the app; allow only the load balancer (from inside the VPC) and the
-# Jenkins namespace (pipeline smoke and k6 tests).
+# Default deny into the app. Allowed in: the load balancer's nodes (in the public
+# subnets) and the Jenkins namespace (the pipeline's smoke and k6 tests). Kubelet health
+# probes come from the node's own address, which the VPC CNI always allows.
+# Not the whole VPC range: pods take VPC addresses too, so that would let every pod in.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -9,6 +11,8 @@ spec:
   policyTypes: [Ingress]
   ingress:
     - from:
-        - ipBlock: { cidr: 10.20.0.0/16 }
+        {{- range .Values.networkPolicy.loadBalancerCidrs }}
+        - ipBlock: { cidr: {{ . | quote }} }
+        {{- end }}
         - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: jenkins } }
       ports: [{ port: 5000, protocol: TCP }]

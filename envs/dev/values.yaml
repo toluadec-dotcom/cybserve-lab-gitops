@@ -6,3 +6,5 @@ db:
   secretArn: arn:aws:secretsmanager:eu-west-2:226031876177:secret:rds!db-f46d40c9-0259-4801-9929-aeb9c3cc5da1-1vZG7h
 ingress:
   enabled: false
+networkPolicy:
+  loadBalancerCidrs: []   # no load balancer in dev: only the pipeline tests get in
