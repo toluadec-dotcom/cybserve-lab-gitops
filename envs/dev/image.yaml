@@ -1,5 +1,5 @@
-# Written by Jenkins build 4. Do not edit by hand.
+# Written by Jenkins build 5. Do not edit by hand.
 image:
   repository: 226031876177.dkr.ecr.eu-west-2.amazonaws.com/lab02/app
-  tag: "62c82fe0ce4c"
-  digest: "sha256:c7790f2e18ee942040062e01351a6544d7ee850f6b6e555c6172b5337f6adb3f"
+  tag: "build-5-62c6898cc6b6"
+  digest: "sha256:8a42a5df4b906373c5f731845132b7c378d5ac6d88c9c8683773db67c37cce51"
