@@ -1,0 +1,22 @@
+# Argo CD project: this repo may only deploy into the two lab namespaces.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: lab
+  namespace: argocd
+spec:
+  description: Lab 02 app environments
+  sourceRepos:
+    - https://github.com/toluadec-dotcom/cybserve-lab-gitops.git
+  destinations:
+    - { server: https://kubernetes.default.svc, namespace: lab-dev }
+    - { server: https://kubernetes.default.svc, namespace: lab-prod }
+  clusterResourceWhitelist:
+    - { group: "", kind: Namespace }
+  namespaceResourceWhitelist:
+    - { group: "", kind: ServiceAccount }
+    - { group: "", kind: Service }
+    - { group: apps, kind: Deployment }
+    - { group: policy, kind: PodDisruptionBudget }
+    - { group: networking.k8s.io, kind: Ingress }
+    - { group: networking.k8s.io, kind: NetworkPolicy }

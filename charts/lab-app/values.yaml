@@ -1,0 +1,22 @@
+# Defaults. Each environment overrides in envs/<env>/values.yaml (people) and
+# envs/<env>/image.yaml (the pipeline).
+replicas: 2
+image:
+  repository: ""
+  tag: ""
+  digest: ""        # deploy by digest: the exact image that was scanned and signed
+db:
+  host: ""
+  name: appdb
+  secretArn: ""
+region: eu-west-2
+ingress:
+  enabled: true
+  host: ""
+  certificateArn: ""
+  subnets: ""        # public subnet IDs, comma-separated
+  wafAclArn: ""      # optional: the Lab 01 WAF web ACL
+  groupName: lab02-public
+resources:
+  requests: { cpu: 100m, memory: 128Mi }
+  limits: { memory: 256Mi }

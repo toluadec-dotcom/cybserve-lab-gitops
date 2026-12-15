@@ -1,0 +1,6 @@
+apiVersion: v2
+name: lab-app
+description: Lab 02 app (Flask on Kubernetes, MySQL on RDS)
+type: application
+version: 1.0.0
+appVersion: "set-by-pipeline"

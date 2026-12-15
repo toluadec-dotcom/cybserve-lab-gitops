@@ -1,0 +1,26 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: lab-dev
+  namespace: argocd
+spec:
+  project: lab
+  source:
+    repoURL: https://github.com/toluadec-dotcom/cybserve-lab-gitops.git
+    targetRevision: main
+    path: charts/lab-app
+    helm:
+      valueFiles:
+        - ../../envs/dev/values.yaml
+        - ../../envs/dev/image.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: lab-dev
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true]
+    managedNamespaceMetadata:
+      labels:
+        # Pod Security Admission: the app namespaces only accept "restricted" pods.
+        pod-security.kubernetes.io/enforce: restricted
+        pod-security.kubernetes.io/enforce-version: latest

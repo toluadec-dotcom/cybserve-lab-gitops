@@ -1,0 +1,74 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-app
+  labels: {{- include "lab-app.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicas }}
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxSurge: 1, maxUnavailable: 0 }
+  selector:
+    matchLabels: { app.kubernetes.io/name: lab-app }
+  template:
+    metadata:
+      labels: {{- include "lab-app.labels" . | nindent 8 }}
+    spec:
+      serviceAccountName: lab-app
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile: { type: RuntimeDefault }
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector: { matchLabels: { app.kubernetes.io/name: lab-app } }
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: app
+          image: {{ include "lab-app.image" . | quote }}
+          imagePullPolicy: IfNotPresent
+          ports: [{ name: http, containerPort: 5000 }]
+          env:
+            - { name: AWS_REGION, value: {{ .Values.region | quote }} }
+            - { name: DB_HOST, value: {{ required "db.host" .Values.db.host | quote }} }
+            - { name: DB_NAME, value: {{ .Values.db.name | quote }} }
+            - { name: DB_SECRET_ARN, value: {{ required "db.secretArn" .Values.db.secretArn | quote }} }
+            - name: POD_NAME
+              valueFrom: { fieldRef: { fieldPath: metadata.name } }
+            - name: NODE_NAME
+              valueFrom: { fieldRef: { fieldPath: spec.nodeName } }
+          # Readiness gates traffic on the database; liveness only restarts a stuck
+          # process and never checks the database, so a database outage can't cause
+          # restarts across every pod.
+          readinessProbe:
+            httpGet: { path: /api/ready, port: http }
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 2
+          livenessProbe:
+            httpGet: { path: /api/live, port: http }
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          startupProbe:
+            httpGet: { path: /api/live, port: http }
+            periodSeconds: 2
+            failureThreshold: 30
+          lifecycle:
+            # Give the load balancer time to stop sending traffic before the process exits.
+            preStop: { sleep: { seconds: 10 } }
+          resources: {{- toYaml .Values.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: tmp
+          emptyDir: { medium: Memory, sizeLimit: 32Mi }
