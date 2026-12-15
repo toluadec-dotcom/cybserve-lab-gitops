@@ -1,0 +1,12 @@
+# Prod. Public, behind the Lab 01 web ACL (AWS managed rules and a rate limit).
+replicas: 2
+db:
+  host: lab01-mysql.clapqcf3icdl.eu-west-2.rds.amazonaws.com
+  name: lab_prod
+  secretArn: arn:aws:secretsmanager:eu-west-2:226031876177:secret:rds!db-f46d40c9-0259-4801-9929-aeb9c3cc5da1-1vZG7h
+ingress:
+  enabled: true
+  host: k8s.lab.cybserve.co.uk
+  certificateArn: arn:aws:acm:eu-west-2:226031876177:certificate/136d932d-b439-4463-85a4-c3bc244bc4fc
+  subnets: "subnet-0bcea28d142834036,subnet-09a93458a3fbe6fca"
+  wafAclArn: arn:aws:wafv2:eu-west-2:226031876177:regional/webacl/lab01-ext/1049778a-fbde-4a4c-bf39-ab2ff3ddb80c
