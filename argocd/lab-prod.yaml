@@ -10,6 +10,9 @@ spec:
     targetRevision: main
     path: charts/lab-app
     helm:
+      # image.yaml is written by the pipeline's first run. Until then the chart's
+      # "required" check stops the sync with a clear message instead of deploying nothing.
+      ignoreMissingValueFiles: true
       valueFiles:
         - ../../envs/prod/values.yaml
         - ../../envs/prod/image.yaml
