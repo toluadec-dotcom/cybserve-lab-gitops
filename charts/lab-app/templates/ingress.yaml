@@ -26,5 +26,5 @@ spec:
         paths:
           - path: /
             pathType: Prefix
-            backend: { service: { name: lab-app, port: { number: 80 } } }
+            backend: { service: { name: lab-app, port: { name: http } } }
 {{- end }}

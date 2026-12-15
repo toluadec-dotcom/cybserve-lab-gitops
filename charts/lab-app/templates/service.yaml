@@ -5,4 +5,5 @@ metadata:
   labels: {{- include "lab-app.labels" . | nindent 4 }}
 spec:
   selector: { app.kubernetes.io/name: lab-app }
-  ports: [{ name: http, port: 80, targetPort: http }]
+  # Same number as the container port: the VPC CNI's network policy support requires it.
+  ports: [{ name: http, port: 5000, targetPort: http }]
